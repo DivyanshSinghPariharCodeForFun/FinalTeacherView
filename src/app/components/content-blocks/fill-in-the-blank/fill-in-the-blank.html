@@ -1,0 +1,76 @@
+<div class="fitb-card" [class.is-preview]="viewMode === 'preview'">
+    <!-- Modern Header / Toolbar -->
+    <div class="toolbar">
+        <div class="toolbar-left">
+            <div class="icon-badge">
+                <lucide-icon [img]="Languages" class="w-4 h-4"></lucide-icon>
+            </div>
+            <input class="title-input" [(ngModel)]="data.title" (blur)="dataChange.emit(data)"
+                [readonly]="isPreviewOnly" placeholder="Activity Title" />
+        </div>
+
+        <div class="view-switcher" *ngIf="!isPreviewOnly">
+            <button class="switch-btn" [class.active]="viewMode === 'edit'" (click)="viewMode = 'edit'">
+                <lucide-icon [img]="Edit3" class="w-3.5 h-3.5"></lucide-icon>
+                <span>Setup</span>
+            </button>
+            <button class="switch-btn" [class.active]="viewMode === 'preview'" (click)="viewMode = 'preview'">
+                <lucide-icon [img]="Eye" class="w-3.5 h-3.5"></lucide-icon>
+                <span>student view</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Setup Mode -->
+    <div class="mode-content" *ngIf="viewMode === 'edit'" [@fadeIn]>
+        <div class="editor-header">
+            <div class="instruction">
+                <lucide-icon [img]="Info" class="w-3 h-3"></lucide-icon>
+                <span>Wrap words in <b>[[brackets]]</b> to create blanks or highlight text and click 'Add Blank'</span>
+            </div>
+            <button class="action-btn" (click)="insertBlank()">
+                <lucide-icon [img]="Wand2" class="w-3.5 h-3.5"></lucide-icon>
+                <span>Add Blank</span>
+            </button>
+        </div>
+
+        <div class="editor-container">
+            <div #editor class="sentence-editor" contenteditable="true" (blur)="updateSentence($event)"
+                [textContent]="data.sentence"></div>
+            <div class="editor-footer">
+                <span class="count">{{ (data.sentence.match(/\[\[.*?\]\]/g) || []).length }} blanks defined</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Preview Mode -->
+    <div class="mode-content" *ngIf="viewMode === 'preview'" [@fadeIn]>
+        <div class="student-experience">
+            <div class="sentence-display">
+                <ng-container *ngFor="let part of parts; let i = index">
+                    <span *ngIf="!isBlank(part)" class="text-part">{{ part }}</span>
+                    <span *ngIf="isBlank(part)" class="blank-group">
+                        <input type="text" class="student-input" [class.correct]="showFeedback && isCorrect(part, i)"
+                            [class.incorrect]="showFeedback && !isCorrect(part, i)" [disabled]="showFeedback"
+                            [placeholder]="showFeedback && !isCorrect(part, i) ? getBlankValue(part) : '...'"
+                            [(ngModel)]="userAnswers[i]" />
+                        <div class="input-line" [class.correct]="showFeedback && isCorrect(part, i)"
+                            [class.incorrect]="showFeedback && !isCorrect(part, i)">
+                        </div>
+                    </span>
+                </ng-container>
+            </div>
+
+            <div class="feedback-actions">
+                <button *ngIf="!showFeedback" class="submit-btn" (click)="checkAnswers()">
+                    <lucide-icon [img]="CheckCircle2" class="w-4 h-4"></lucide-icon>
+                    <span>Check My Answers</span>
+                </button>
+                <button *ngIf="showFeedback" class="reset-btn" (click)="resetActivity()">
+                    <lucide-icon [img]="Sparkles" class="w-4 h-4"></lucide-icon>
+                    <span>Try Again</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

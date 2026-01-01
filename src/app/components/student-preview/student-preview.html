@@ -1,0 +1,355 @@
+<div class="student-portal">
+    <!-- Topbar -->
+    <header class="portal-topbar">
+        <div class="topbar-left">
+            <span class="logo">Praband</span>
+            <span class="preview-badge">Student Preview</span>
+        </div>
+        <div class="flex items-center gap-6">
+            <div
+                class="w-10 h-10 rounded-full bg-slate-100 border border-slate-200 overflow-hidden cursor-pointer hover:border-indigo-300 transition-all">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" alt="Student">
+            </div>
+            <div class="exit-wrap">
+                <button class="exit-btn text-slate-400 hover:text-indigo-600"
+                    (click)="curriculumService.resetProgress()" title="Reset Progress">
+                    <lucide-icon [img]="RefreshCw" class="w-4 h-4"></lucide-icon>
+                </button>
+                <button class="exit-btn" (click)="exitPreview()">
+                    <lucide-icon [img]="X" class="w-4 h-4"></lucide-icon>
+                    Exit Preview
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="portal-layout">
+        <!-- Left Sidebar: Course Curriculum -->
+        <aside class="nav-sidebar">
+            <div class="nav-header">
+                <span class="nav-label">Course Curriculum</span>
+                <lucide-icon [img]="ChevronDown" class="w-4 h-4 text-slate-400"></lucide-icon>
+            </div>
+
+            <div class="flex-1 overflow-y-auto pt-2">
+                @if (curriculumService.modules().length === 0) {
+                <div class="p-6 text-center">
+                    <button class="load-template-btn" (click)="curriculumService.loadDataStructureTemplate()">
+                        <lucide-icon [img]="BookOpen" class="w-4 h-4"></lucide-icon>
+                        Load DS Template
+                    </button>
+                </div>
+                }
+
+                @for (module of curriculumService.modules(); track module.id; let modIdx = $index) {
+                <div class="module-group">
+                    <div class="module-item">
+                        <button class="module-trigger" (click)="curriculumService.toggleModule(module.id)">
+                            <div class="module-title-wrap">
+                                <span class="module-title">{{module.title}}</span>
+                                <span class="module-meta">{{module.lessons.length}} Lessons</span>
+                            </div>
+                            <lucide-icon [img]="ChevronDown" class="w-3 h-3 text-slate-400 transition-transform"
+                                [class.rotate-180]="!module.isExpanded"></lucide-icon>
+                        </button>
+
+                        @if (module.isExpanded) {
+                        <div class="lesson-list">
+                            @for (lesson of module.lessons; track lesson.id) {
+                            <div class="lesson-link" [class.active]="isSelected(module.id, lesson.id)"
+                                [class.locked]="isLocked(module.id, lesson.id)"
+                                (click)="selectLesson(module.id, lesson.id)">
+                                <div class="lesson-icon-circle">
+                                    @if (isLocked(module.id, lesson.id)) {
+                                    <lucide-icon [img]="Lock" class="w-2.5 h-2.5 text-slate-400"></lucide-icon>
+                                    } @else if (isCompleted(lesson.id)) {
+                                    <lucide-icon [img]="Check" class="w-2.5 h-2.5 text-green-500"></lucide-icon>
+                                    } @else {
+                                    <div class="w-1.5 h-1.5 rounded-full bg-current"></div>
+                                    }
+                                </div>
+                                <div class="lesson-title-wrap">
+                                    <div class="l-title">{{lesson.title}}</div>
+                                    <div class="l-meta">
+                                        @if (isLocked(module.id, lesson.id)) {
+                                        Locked
+                                        } @else {
+                                        {{lesson.duration}}
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                            }
+                        </div>
+                        }
+                    </div>
+                </div>
+                }
+            </div>
+        </aside>
+
+        <!-- Center: Dynamic Lesson Content -->
+        <main class="main-content">
+            <div class="content-inner">
+                @if (currentLesson(); as lesson) {
+                <!-- Hero Section -->
+                <section class="lesson-hero">
+                    <div class="flex items-center gap-2 mb-4">
+                        <span class="breadcrumb">Lesson • Chapter</span>
+                        @if (isCompleted(lesson.id)) {
+                        <span
+                            class="px-2 py-0.5 rounded text-[10px] font-bold bg-green-100 text-green-600 uppercase tracking-wider">Completed</span>
+                        }
+                    </div>
+                    <h1 class="hero-title">{{lesson.title}}</h1>
+                    <span class="hero-subtitle">{{lesson.duration}} • Instructor Guided</span>
+                </section>
+
+                <!-- Instructor Info -->
+                <section class="instructor-row">
+                    <div class="avatar">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Divyansh" alt="Instructor">
+                    </div>
+                    <div class="inst-info-wrap">
+                        <div class="inst-role">Instructor</div>
+                        <div class="inst-name">Divyansh Singh Parihar</div>
+                        <div class="inst-title">
+                            <lucide-icon [img]="Bookmark" class="w-3.5 h-3.5"></lucide-icon>
+                            Senior Software Engineer
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Dynamic Lesson Components -->
+                <div class="lesson-body pb-10">
+                    @for (comp of lesson.components; track comp.id; let i = $index) {
+                    <div class="student-component-row mb-14 transition-all" [class.interacted]="isInteracted(comp.id)"
+                        [class.static-comp]="isStaticComponent(comp.type)">
+
+                        <!-- Floating "Mark as Read" (Only for non-static and not yet interacted) -->
+                        @if (!isStaticComponent(comp.type) && !isInteracted(comp.id)) {
+                        <button class="mark-read-floating" (click)="onComponentInteract(comp.id, comp.type)">
+                            <lucide-icon [img]="Check" class="w-3.5 h-3.5"></lucide-icon>
+                            Click to mark as read
+                        </button>
+                        }
+
+                        <div class="flex items-start gap-4 mb-4">
+                            @if (!isStaticComponent(comp.type)) {
+                            <div class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 transition-colors"
+                                [class.bg-green-100]="isInteracted(comp.id)"
+                                [class.text-green-600]="isInteracted(comp.id)"
+                                [class.bg-slate-100]="!isInteracted(comp.id)"
+                                [class.text-slate-400]="!isInteracted(comp.id)">
+                                @if (isInteracted(comp.id)) {
+                                <lucide-icon [img]="Check" class="w-3.5 h-3.5"></lucide-icon>
+                                } @else {
+                                <span class="text-[10px] font-bold">{{interactionProgress().completed + 1}}</span>
+                                }
+                            </div>
+                            }
+                        </div>
+
+                        <div class="component-renderer"
+                            [style.opacity]="(isStaticComponent(comp.type) || isInteracted(comp.id)) ? '1' : '0.7'">
+                            @switch (comp.type) {
+                            @case ('heading') {
+                            <h2 class="text-3xl font-extrabold text-slate-900 mb-6 tracking-tight">{{comp.data.text}}
+                            </h2>
+                            }
+                            @case ('text-content') {
+                            <div
+                                class="prose prose-slate max-w-none text-slate-600 leading-relaxed text-lg whitespace-pre-wrap">
+                                {{ comp.data.text }}
+                            </div>
+                            }
+                            @case ('code-snippet') {
+                            <div class="rounded-2xl overflow-hidden bg-[#0f172a] shadow-xl border border-slate-800">
+                                <div class="px-5 py-3 border-b border-slate-800 flex items-center justify-between">
+                                    <div class="flex gap-2">
+                                        <div class="w-3 h-3 rounded-full bg-slate-700"></div>
+                                        <div class="w-3 h-3 rounded-full bg-slate-700"></div>
+                                        <div class="w-3 h-3 rounded-full bg-slate-700"></div>
+                                    </div>
+                                    <span class="text-[10px] font-mono text-slate-500 uppercase">{{comp.data.language ||
+                                        'javascript'}}</span>
+                                </div>
+                                <pre
+                                    class="p-8 text-sm font-mono text-cyan-300 leading-relaxed overflow-x-auto"><code>{{comp.data.code}}</code></pre>
+                            </div>
+                            }
+                            @case ('story-editor') {
+                            <app-story-editor-block [data]="comp.data" [isPreviewOnly]="true"></app-story-editor-block>
+                            }
+                            @case ('fill-in-the-blank') {
+                            <app-fill-in-the-blank-block [data]="comp.data"
+                                [isPreviewOnly]="true"></app-fill-in-the-blank-block>
+                            }
+                            @case ('branching-scenario') {
+                            <app-branching-scenario-block [data]="comp.data"
+                                [isPreviewOnly]="true"></app-branching-scenario-block>
+                            }
+                            @case ('dnd-categorization') {
+                            <app-dnd-categorization-block [data]="comp.data"
+                                [isPreviewOnly]="true"></app-dnd-categorization-block>
+                            }
+                            @case ('3d-flipcards') {
+                            <app-flipcards-3d-block [data]="comp.data" [isPreviewOnly]="true"
+                                (interacted)="onComponentInteract(comp.id, comp.type)"></app-flipcards-3d-block>
+                            }
+                            @case ('expandable-cards') {
+                            <app-expandable-cards-block [data]="comp.data"
+                                [isPreviewOnly]="true"></app-expandable-cards-block>
+                            }
+                            @case ('quote-gallery') {
+                            <app-quote-gallery-block [data]="comp.data"
+                                [isPreviewOnly]="true"></app-quote-gallery-block>
+                            }
+                            @default {
+                            <div
+                                class="p-12 bg-white border border-slate-100 rounded-[32px] flex flex-col items-center justify-center text-slate-300 shadow-sm">
+                                <lucide-icon [img]="Layout" class="w-12 h-12 mb-4 opacity-20"></lucide-icon>
+                                <p class="text-sm font-bold uppercase tracking-widest text-slate-400">Content Module:
+                                    {{comp.type}}</p>
+                            </div>
+                            }
+                            }
+                        </div>
+                    </div>
+                    }
+
+                    <!-- Success Message -->
+                    @if (isCompleted(lesson.id)) {
+                    <div class="success-message-wrap py-10 mt-10">
+                        <div class="flex flex-col items-center gap-4">
+                            <div
+                                class="w-16 h-16 rounded-full bg-green-50 text-green-500 flex items-center justify-center">
+                                <lucide-icon [img]="Check" class="w-8 h-8"></lucide-icon>
+                            </div>
+                            <h2 class="text-2xl font-black text-slate-900">Lesson Completed!</h2>
+                            <p class="text-slate-500 font-medium">You have successfully mastered this content.</p>
+                        </div>
+                    </div>
+                    }
+
+                    <!-- New Learner Navigation Footer (Matches Image 0 & 2) -->
+                    <div class="learning-footer mb-20 shadow-sm border border-slate-100">
+                        <button class="nav-side-btn" [disabled]="!getPreviousLesson()" (click)="selectPreviousLesson()">
+                            <lucide-icon [img]="ArrowLeft" class="w-4 h-4"></lucide-icon>
+                            Previous
+                        </button>
+
+                        <div class="footer-mastery-status">
+                            {{interactionProgress().completed}} of {{interactionProgress().total}} completed
+                        </div>
+
+                        <button class="complete-all-btn" [class.completed]="isCompleted(lesson.id)"
+                            [class.ready]="allComponentsInteracted() && !isCompleted(lesson.id)"
+                            (click)="isCompleted(lesson.id) ? selectNextLesson() : (allComponentsInteracted() ? onCompleteLesson() : null)"
+                            [disabled]="!allComponentsInteracted() && !isCompleted(lesson.id)">
+                            <span>{{ isCompleted(lesson.id) ? (getNextLesson() ? 'Next Lesson' : 'Course Finished') :
+                                'Complete All' }}</span>
+                            @if (!allComponentsInteracted() && !isCompleted(lesson.id)) {
+                            <lucide-icon [img]="Lock" class="w-4 h-4"></lucide-icon>
+                            } @else if (isCompleted(lesson.id) && getNextLesson()) {
+                            <lucide-icon [img]="ChevronRight" class="w-4 h-4"></lucide-icon>
+                            }
+                        </button>
+                    </div>
+                </div>
+                } @else {
+                <div class="h-[60vh] flex flex-col items-center justify-center text-slate-300">
+                    <lucide-icon [img]="Search" class="w-16 h-16 mb-6 opacity-20 text-indigo-600"></lucide-icon>
+                    <h2 class="text-xl font-extrabold text-slate-900 mb-2">Ready to start learning?</h2>
+                    <p class="text-slate-500 mb-8 max-w-sm text-center">Select a lesson from the curriculum sidebar on
+                        the left to begin your journey.</p>
+
+                    @if (curriculumService.modules().length === 0) {
+                    <button class="load-template-btn big" (click)="curriculumService.loadDataStructureTemplate()">
+                        <lucide-icon [img]="BookOpen" class="w-5 h-5"></lucide-icon>
+                        Load Data Structures Template
+                    </button>
+                    }
+                </div>
+                }
+            </div>
+        </main>
+
+        <!-- Right Sidebar (Tools) - Matching Image 2 -->
+        <aside class="tools-sidebar">
+            <!-- AI Learning Assistant -->
+            <div class="tool-card ai-card">
+                <div class="ai-header">
+                    <div class="ai-icon-box">
+                        <lucide-icon [img]="Sparkles" class="w-5 h-5"></lucide-icon>
+                    </div>
+                    <div>
+                        <div class="ai-title">AI Learning Assistant</div>
+                        <div class="ai-hint">Ask me anything</div>
+                    </div>
+                </div>
+                <button class="chat-btn">
+                    <lucide-icon [img]="MessageSquare" class="w-4 h-4"></lucide-icon>
+                    Ask a Question
+                </button>
+            </div>
+
+            <!-- Key Takeaways -->
+            <div class="tool-card">
+                <div class="card-header-row">
+                    <lucide-icon [img]="Lightbulb" class="w-4 h-4 text-amber-500"></lucide-icon>
+                    <span class="card-title">Key Takeaways</span>
+                </div>
+                <ul class="takeaway-list">
+                    <li class="takeaway-item">
+                        <div class="takeaway-dot"></div>
+                        <span>Data structures organize data efficiently</span>
+                    </li>
+                    <li class="takeaway-item">
+                        <div class="takeaway-dot"></div>
+                        <span>Arrays use contiguous memory</span>
+                    </li>
+                    <li class="takeaway-item">
+                        <div class="takeaway-dot"></div>
+                        <span>Time complexity matters for performance</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Your Notes -->
+            <div class="tool-card">
+                <div class="card-header-row">
+                    <lucide-icon [img]="Edit3" class="w-4 h-4 text-blue-500"></lucide-icon>
+                    <span class="card-title">Your Notes</span>
+                </div>
+                <textarea class="notes-input" placeholder="Take notes as you learn..."></textarea>
+                <button class="save-note-btn">
+                    <lucide-icon [img]="Save" class="w-3.5 h-3.5"></lucide-icon>
+                    Save Note
+                </button>
+            </div>
+
+            <!-- Related Resources -->
+            <div class="tool-card">
+                <div class="card-header-row">
+                    <lucide-icon [img]="ExternalLink" class="w-4 h-4 text-indigo-500"></lucide-icon>
+                    <span class="card-title">Related Resources</span>
+                </div>
+                <div class="resource-list">
+                    <a href="#" class="resource-item">
+                        <lucide-icon [img]="Video" class="w-4 h-4 text-red-500"></lucide-icon>
+                        <span>Visual Walkthrough</span>
+                    </a>
+                    <a href="#" class="resource-item">
+                        <lucide-icon [img]="FileText" class="w-4 h-4 text-blue-500"></lucide-icon>
+                        <span>Code Examples</span>
+                    </a>
+                    <a href="#" class="resource-item">
+                        <lucide-icon [img]="ExternalLink" class="w-4 h-4 text-green-500"></lucide-icon>
+                        <span>Live Examples</span>
+                    </a>
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>

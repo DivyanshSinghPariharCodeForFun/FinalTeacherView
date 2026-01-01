@@ -1,0 +1,10 @@
+<h2 
+    #editableElement
+    contenteditable="true"
+    (input)="onInput($event)"
+    (blur)="onBlur()"
+    [attr.data-placeholder]="isEmpty ? 'Enter heading...' : null"
+    class="heading-editable text-[32px] font-bold text-slate-900 leading-tight tracking-tight outline-none focus:outline-none"
+    [class.empty]="isEmpty">
+</h2>
+

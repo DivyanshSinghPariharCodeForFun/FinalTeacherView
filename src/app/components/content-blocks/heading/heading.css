@@ -1,0 +1,15 @@
+.heading-editable {
+    min-height: 40px;
+    cursor: text;
+}
+
+.heading-editable.empty::before {
+    content: attr(data-placeholder);
+    color: #cbd5e1;
+    pointer-events: none;
+}
+
+.heading-editable:focus {
+    outline: none;
+}
+

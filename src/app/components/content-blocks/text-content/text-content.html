@@ -1,0 +1,10 @@
+<p 
+    #editableElement
+    contenteditable="true"
+    (input)="onInput($event)"
+    (blur)="onBlur()"
+    [attr.data-placeholder]="isEmpty ? 'Enter text...' : null"
+    class="text-editable text-[16px] text-slate-700 leading-relaxed outline-none focus:outline-none"
+    [class.empty]="isEmpty">
+</p>
+

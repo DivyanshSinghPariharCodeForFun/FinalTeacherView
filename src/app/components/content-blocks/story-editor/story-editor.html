@@ -1,0 +1,120 @@
+@if (!isPreviewOnly) {
+<div class="story-editor-container">
+    <!-- Header -->
+    <div class="editor-header">
+        <div class="header-left">
+            <button class="back-btn">
+                <lucide-icon [img]="ChevronLeft" class="w-4 h-4"></lucide-icon>
+            </button>
+            <span class="editor-title">Story Editor</span>
+            <span class="status-indicator">●</span>
+            <span class="header-subtitle">Live Preview</span>
+        </div>
+        <div class="header-right">
+            <button class="preview-toggle" (click)="togglePreview()">
+                <lucide-icon [img]="showPreview ? EyeOff : Eye" class="w-4 h-4"></lucide-icon>
+                <span>{{ showPreview ? 'Hide Preview' : 'Show Preview' }}</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="editor-body">
+        <!-- Left Pane: Editor -->
+        <div class="editor-pane">
+            <div class="input-group">
+                <label>TYPE YOUR CONTENT HERE</label>
+                <textarea [(ngModel)]="activeScreen.title" (input)="emitChange()"
+                    placeholder="Enter interactive question or title..."></textarea>
+            </div>
+
+            <div class="input-group">
+                <label>DESCRIPTION (OPTIONAL)</label>
+                <textarea class="desc-textarea" [(ngModel)]="activeScreen.description" (input)="emitChange()"
+                    placeholder="Provide additional context or the story part..."></textarea>
+            </div>
+
+            <div class="content-type-section">
+                <label>CONTENT TYPE</label>
+                <div class="type-grid">
+                    <button [class.active]="activeScreen.type === 'question'" (click)="setScreenType('question')">
+                        <lucide-icon [img]="HelpCircle" class="w-4 h-4"></lucide-icon>
+                        <span>Question</span>
+                    </button>
+                    <button [class.active]="activeScreen.type === 'story'" (click)="setScreenType('story')">
+                        <lucide-icon [img]="BookOpen" class="w-4 h-4"></lucide-icon>
+                        <span>Story</span>
+                    </button>
+                    <button [class.active]="activeScreen.type === 'quote'" (click)="setScreenType('quote')">
+                        <lucide-icon [img]="Quote" class="w-4 h-4"></lucide-icon>
+                        <span>Quote</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="options-section" *ngIf="activeScreen.type === 'question'">
+                <label>ANSWER OPTIONS</label>
+                <div class="options-list">
+                    <div *ngFor="let opt of activeScreen.options; let i = index" class="option-row">
+                        <span class="opt-label">{{ opt.label }}</span>
+                        <input [(ngModel)]="opt.text" (input)="emitChange()" placeholder="Option text..." />
+                        <button class="remove-btn" (click)="removeOption(i)">
+                            <lucide-icon [img]="Trash2" class="w-4 h-4"></lucide-icon>
+                        </button>
+                    </div>
+                </div>
+                <button class="add-opt-btn" (click)="addOption()">
+                    <lucide-icon [img]="Plus" class="w-4 h-4"></lucide-icon>
+                    <span>Add option</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Right Pane: Live Preview -->
+        <div class="preview-pane" *ngIf="showPreview">
+            <div class="preview-header">How students see it</div>
+
+            <div class="phone-mockup">
+                <ng-container *ngTemplateOutlet="studentView"></ng-container>
+            </div>
+
+            <button class="add-screen-btn" (click)="addNewScreen()">
+                <lucide-icon [img]="Plus" class="w-4 h-4"></lucide-icon>
+                <span>Add New Screen</span>
+            </button>
+        </div>
+    </div>
+</div>
+} @else {
+<div class="student-vignette">
+    <div class="phone-mockup">
+        <ng-container *ngTemplateOutlet="studentView"></ng-container>
+    </div>
+</div>
+}
+
+<ng-template #studentView>
+    <div class="card-content" [class.question-type]="activeScreen.type === 'question'">
+        <!-- Progress Bar -->
+        <div class="progress-bar">
+            <div *ngFor="let s of data.screens; let i = index" class="progress-seg"
+                [class.active]="i <= data.activeScreenIndex"></div>
+        </div>
+
+        <div class="card-body">
+            <h2 class="card-title">{{ activeScreen.title }}</h2>
+            <div class="card-tag">{{ activeScreen.category }}</div>
+            <p class="card-desc">{{ activeScreen.description }}</p>
+
+            <div class="card-options" *ngIf="activeScreen.type === 'question'">
+                <button *ngFor="let opt of activeScreen.options" class="card-opt-btn">
+                    <span class="card-opt-label">{{ opt.label }}</span>
+                    <span class="card-opt-text">{{ opt.text }}</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="card-footer">
+            <span class="swipe-hint">Complete this section to continue →</span>
+        </div>
+    </div>
+</ng-template>

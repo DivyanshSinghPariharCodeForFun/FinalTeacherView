@@ -1,0 +1,153 @@
+<div class="w-80 h-full bg-white relative flex flex-col shrink-0">
+    <div class="p-6 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+            <span class="text-[11px] font-black uppercase text-slate-400 tracking-[0.1em]">Course Curriculum</span>
+            <lucide-icon [img]="HelpCircle"
+                class="w-3.5 h-3.5 text-slate-300 cursor-help hover:text-slate-400 transition-colors"></lucide-icon>
+        </div>
+        <button (click)="onAddModule()"
+            class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center hover:bg-indigo-700 hover:scale-[1.05] active:scale-[0.95] transition-all shadow-lg shadow-indigo-100 cursor-pointer">
+            <lucide-icon [img]="Plus" class="w-5 h-5"></lucide-icon>
+        </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto px-6 pb-6">
+        @if (curriculumService.modules().length === 0) {
+        <div class="dashed-area py-8 flex-col gap-3 group cursor-pointer">
+            <div
+                class="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center text-slate-400 group-hover:text-indigo-600 group-hover:border-indigo-200 transition-all bg-white shadow-sm">
+                <lucide-icon [img]="Plus" class="w-4 h-4"></lucide-icon>
+            </div>
+            <span
+                class="text-xs font-semibold text-slate-500 group-hover:text-slate-900 transition-colors tracking-tight">
+                Click + to add a module
+            </span>
+        </div>
+        }
+
+        <div cdkDropListGroup>
+            <div cdkDropList (cdkDropListDropped)="dropModule($event)" class="space-y-3">
+                @for (module of curriculumService.modules(); track module.id; let moduleIndex = $index) {
+                <div cdkDrag class="bg-white">
+                    <!-- Module Header -->
+                    <div
+                        class="flex items-center gap-2 px-3 py-2.5 rounded-lg hover:bg-slate-50 transition-all cursor-pointer group">
+                        <div cdkDragHandle class="cursor-grab active:cursor-grabbing flex items-center gap-2">
+                            <lucide-icon [img]="module.isExpanded ? ChevronDown : ChevronRight"
+                                (click)="onToggleModule(module.id)"
+                                class="w-4 h-4 text-slate-400 transition-transform"></lucide-icon>
+                            <lucide-icon [img]="GripVertical"
+                                class="w-3.5 h-3.5 text-slate-300 opacity-0 group-hover:opacity-100 transition-opacity"></lucide-icon>
+                        </div>
+
+                        @if (editingModuleId() === module.id) {
+                        <input type="text" [(ngModel)]="editingModuleTitle" (blur)="saveModuleTitle(module.id)"
+                            (keydown.enter)="saveModuleTitle(module.id)" (keydown.escape)="cancelEditingModule()"
+                            class="flex-1 text-sm font-bold text-slate-700 bg-white border border-indigo-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            (click)="$event.stopPropagation()" autofocus />
+                        } @else {
+                        <span class="text-sm font-bold text-slate-700 flex-1" (click)="onToggleModule(module.id)">{{
+                            module.title }}</span>
+                        }
+
+                        <span class="text-[10px] font-bold text-slate-400 bg-slate-50 px-2 py-0.5 rounded-full">
+                            {{ module.lessons.length }}
+                        </span>
+
+                        @if (editingModuleId() !== module.id) {
+                        <button (click)="startEditingModule(module.id, module.title, $event)"
+                            class="opacity-0 group-hover:opacity-100 hover:text-indigo-600 text-slate-400 transition-all p-1">
+                            <lucide-icon [img]="Edit2" class="w-3.5 h-3.5"></lucide-icon>
+                        </button>
+                        <button (click)="onDeleteModule(module.id, $event)"
+                            class="opacity-0 group-hover:opacity-100 hover:text-red-500 text-slate-400 transition-all p-1">
+                            <lucide-icon [img]="Trash2" class="w-3.5 h-3.5"></lucide-icon>
+                        </button>
+                        }
+                    </div>
+
+                    <!-- Lessons -->
+                    @if (module.isExpanded) {
+                    <div class="ml-6 mt-1">
+                        <div cdkDropList [id]="module.id" (cdkDropListDropped)="dropLesson($event)"
+                            class="space-y-0.5 min-h-[40px] rounded-lg transition-colors"
+                            [cdkDropListData]="module.lessons">
+                            @for (lesson of module.lessons; track lesson.id) {
+                            <div cdkDrag (click)="onSelectLesson(module.id, lesson.id)"
+                                [class]="'flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-indigo-50 transition-all cursor-pointer group bg-white ' + (isLessonSelected(module.id, lesson.id) ? 'bg-indigo-50 border border-indigo-200' : '')">
+                                <div cdkDragHandle class="cursor-grab active:cursor-grabbing">
+                                    <lucide-icon [img]="GripVertical"
+                                        class="w-3 h-3 text-slate-300 opacity-0 group-hover:opacity-100 transition-opacity"></lucide-icon>
+                                </div>
+
+                                @if (editingLessonId() === lesson.id) {
+                                <input type="text" [(ngModel)]="editingLessonTitle"
+                                    (blur)="saveLessonTitle(module.id, lesson.id)"
+                                    (keydown.enter)="saveLessonTitle(module.id, lesson.id)"
+                                    (keydown.escape)="cancelEditingLesson()"
+                                    class="flex-1 text-[13px] font-medium text-slate-600 bg-white border border-indigo-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                    (click)="$event.stopPropagation()" autofocus />
+                                } @else {
+                                <span class="text-[13px] font-medium text-slate-600 flex-1">{{ lesson.title }}</span>
+                                }
+
+                                @if (isLessonSelected(module.id, lesson.id)) {
+                                <div class="w-4 h-4 rounded-full bg-indigo-600 flex items-center justify-center">
+                                    <lucide-icon [img]="Check" class="w-3 h-3 text-white"></lucide-icon>
+                                </div>
+                                }
+
+                                <span class="text-[10px] text-slate-400">{{ lesson.duration }}</span>
+
+                                @if (editingLessonId() !== lesson.id) {
+                                <button (click)="startEditingLesson(lesson.id, lesson.title, $event)"
+                                    class="opacity-0 group-hover:opacity-100 hover:text-indigo-600 text-slate-400 transition-all p-1">
+                                    <lucide-icon [img]="Edit2" class="w-3 h-3"></lucide-icon>
+                                </button>
+                                <button (click)="onDeleteLesson(module.id, lesson.id, $event)"
+                                    class="opacity-0 group-hover:opacity-100 hover:text-red-500 text-slate-400 transition-all p-1">
+                                    <lucide-icon [img]="Trash2" class="w-3 h-3"></lucide-icon>
+                                </button>
+                                }
+                            </div>
+                            }
+                        </div>
+
+                        <!-- Add Lesson Button -->
+                        <div (click)="onAddLesson(module.id)"
+                            class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-indigo-50 transition-all cursor-pointer group mt-0.5">
+                            <div
+                                class="w-5 h-5 rounded-full border border-dashed border-slate-300 flex items-center justify-center group-hover:border-indigo-400 transition-all">
+                                <lucide-icon [img]="Plus"
+                                    class="w-3 h-3 text-slate-400 group-hover:text-indigo-600"></lucide-icon>
+                            </div>
+                            <span
+                                class="text-[13px] font-semibold text-slate-400 group-hover:text-indigo-600 transition-colors">
+                                Add Lesson
+                            </span>
+                        </div>
+                    </div>
+                    }
+                </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="p-6 border-t border-slate-100 bg-slate-50/50">
+        <button (click)="onLoadTemplate()"
+            class="w-full flex items-center justify-center gap-2 px-4 py-3 bg-white border border-indigo-200 rounded-xl text-indigo-600 font-bold text-sm hover:bg-indigo-50 hover:border-indigo-300 transition-all shadow-sm hover:shadow-md group cursor-pointer">
+            <lucide-icon [img]="BookOpen" class="w-4 h-4"></lucide-icon>
+            <span>Load DS Template</span>
+        </button>
+        <p class="text-[10px] text-center text-slate-400 mt-3 font-medium uppercase tracking-wider">
+            Pre-fill with Data Structures
+        </p>
+    </div>
+
+    <button (click)="onCollapse()"
+        class="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-10 bg-white border border-slate-200 rounded-lg flex items-center justify-center text-slate-400 hover:text-indigo-600 hover:border-indigo-100 transition-all shadow-sm z-20 cursor-pointer group">
+        <lucide-icon [img]="ChevronLeft"
+            class="w-4 h-4 transition-transform group-hover:-translate-x-0.5"></lucide-icon>
+    </button>
+</div>

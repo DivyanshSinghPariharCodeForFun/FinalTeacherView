@@ -1,0 +1,151 @@
+<div class="flex-1 overflow-y-auto bg-white flex justify-center py-20 px-10 relative scroll-smooth overflow-x-hidden">
+
+    <!-- No Lesson Selected State -->
+    @if (!curriculumService.selectedLesson()) {
+    <div class="w-full max-w-3xl flex items-center justify-center">
+        <div class="text-center">
+            <div class="w-20 h-20 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-6">
+                <lucide-icon [img]="Plus" class="w-10 h-10 text-slate-300"></lucide-icon>
+            </div>
+            <h2 class="text-2xl font-bold text-slate-400 mb-2">No Lesson Selected</h2>
+            <p class="text-slate-400">Select a lesson from the sidebar to start editing</p>
+        </div>
+    </div>
+    }
+
+    <!-- Lesson Selected State -->
+    @if (curriculumService.selectedLesson() && getCurrentLesson(); as lesson) {
+    <div class="w-full max-w-3xl animate-in fade-in slide-in-from-bottom-4 duration-700">
+        <header class="mb-14">
+            <h1 class="text-[48px] font-bold text-slate-900 leading-[1.05] tracking-tight mb-5">
+                {{ lesson.title }}
+            </h1>
+
+            <div class="flex items-center gap-8 text-[13px] font-semibold text-slate-400">
+                <div class="flex items-center gap-2.5">
+                    <lucide-icon [img]="Clock" class="w-4 h-4 text-slate-300"></lucide-icon>
+                    <span>{{ lesson.duration }}</span>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <lucide-icon [img]="User" class="w-4 h-4 text-slate-300"></lucide-icon>
+                    <span class="hover:text-slate-600 transition-colors cursor-pointer">Teacher Name</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Existing Components -->
+        @if (lesson.components && lesson.components.length > 0) {
+        <div cdkDropList (cdkDropListDropped)="dropComponent($event)" class="space-y-6 mb-8">
+            @for (component of lesson.components; track component.id; let i = $index) {
+            <div cdkDrag class="component-wrapper group relative">
+                <div class="flex items-start gap-3">
+                    <!-- Drag Handle -->
+                    <div cdkDragHandle
+                        class="cursor-grab active:cursor-grabbing opacity-0 group-hover:opacity-100 transition-opacity pt-2">
+                        <lucide-icon [img]="GripVertical" class="w-4 h-4 text-slate-400"></lucide-icon>
+                    </div>
+
+                    <!-- Component Content -->
+                    <div class="flex-1 min-w-0">
+                        @switch (component.type) {
+                        @case ('heading') {
+                        <app-heading-block [data]="component.data"
+                            (dataChange)="onComponentDataChange(component.id, $event)">
+                        </app-heading-block>
+                        }
+                        @case ('text-content') {
+                        <app-text-content-block [data]="component.data"
+                            (dataChange)="onComponentDataChange(component.id, $event)">
+                        </app-text-content-block>
+                        }
+                        @case ('code-snippet') {
+                        <app-code-snippet-block [data]="component.data"
+                            (dataChange)="onComponentDataChange(component.id, $event)">
+                        </app-code-snippet-block>
+                        }
+                        @case ('3d-flipcards') {
+                        <app-flipcards-3d-block [data]="component.data"
+                            (dataChange)="onComponentDataChange(component.id, $event)">
+                        </app-flipcards-3d-block>
+                        }
+                        @case ('expandable-cards') {
+                        <app-expandable-cards-block [data]="component.data"
+                            (dataChange)="onComponentDataChange(component.id, $event)">
+                        </app-expandable-cards-block>
+                        }
+                        @case ('quote-gallery') {
+                        <app-quote-gallery-block [data]="component.data"
+                            (dataChange)="onComponentDataChange(component.id, $event)">
+                        </app-quote-gallery-block>
+                        }
+                        @case ('dnd-categorization') {
+                        <app-dnd-categorization-block [data]="component.data"
+                            (dataChange)="onComponentDataChange(component.id, $event)">
+                        </app-dnd-categorization-block>
+                        }
+                        @case ('branching-scenario') {
+                        <app-branching-scenario-block [data]="component.data"
+                            (dataChange)="onComponentDataChange(component.id, $event)">
+                        </app-branching-scenario-block>
+                        }
+                        @case ('fill-in-the-blank') {
+                        <app-fill-in-the-blank-block [data]="component.data"
+                            (dataChange)="onComponentDataChange(component.id, $event)">
+                        </app-fill-in-the-blank-block>
+                        }
+                        @case ('story-editor') {
+                        <app-story-editor-block [data]="component.data"
+                            (dataChange)="onComponentDataChange(component.id, $event)">
+                        </app-story-editor-block>
+                        }
+                        @default {
+                        <div class="text-sm text-slate-500">
+                            Unknown component type: {{ component.type }}
+                        </div>
+                        }
+                        }
+                    </div>
+
+                    <!-- Delete Button -->
+                    <button (click)="onDeleteComponent(component.id, $event)"
+                        class="opacity-0 group-hover:opacity-100 hover:text-red-500 text-slate-400 transition-all p-2 mt-2">
+                        <lucide-icon [img]="Trash2" class="w-4 h-4"></lucide-icon>
+                    </button>
+                </div>
+            </div>
+            }
+        </div>
+        }
+
+        <!-- Add Component Area (Always Visible) -->
+        <div class="mt-8">
+            <div (click)="toggleComponentPicker()"
+                class="dashed-area py-20 group cursor-pointer border-slate-100 hover:border-indigo-200 hover:bg-slate-50/50 transition-all rounded-[32px]">
+                <div class="flex flex-col items-center gap-4 text-slate-300 group-hover:text-indigo-500 transition-all">
+                    <div
+                        class="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center group-hover:bg-white group-hover:border-indigo-100 group-hover:shadow-md transition-all">
+                        <lucide-icon [img]="Plus" class="w-6 h-6 opacity-40 group-hover:opacity-100"></lucide-icon>
+                    </div>
+                    <p class="text-sm font-medium tracking-tight">
+                        Press
+                        <kbd
+                            class="px-2 py-1 bg-white border border-slate-200 rounded-lg shadow-xs text-[10px] mx-1 font-bold text-slate-500 group-hover:text-indigo-600 transition-colors uppercase">Ctrl</kbd>
+                        +
+                        <kbd
+                            class="px-2 py-1 bg-white border border-slate-200 rounded-lg shadow-xs text-[10px] mx-1 font-bold text-slate-500 group-hover:text-indigo-600 transition-colors uppercase">/</kbd>
+                        to insert content
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="h-64"></div>
+    </div>
+    }
+
+    <!-- Component Picker Modal (Only show when lesson is selected) -->
+    @if (showComponentPicker() && curriculumService.selectedLesson()) {
+    <app-component-picker (selectComponent)="onSelectComponent($event)" (close)="closeComponentPicker()">
+    </app-component-picker>
+    }
+</div>

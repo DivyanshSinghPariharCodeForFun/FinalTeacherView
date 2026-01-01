@@ -1,0 +1,43 @@
+@if (!isPreviewMode()) {
+<div class="flex flex-col h-screen overflow-hidden bg-slate-50 text-slate-900">
+  <app-topbar></app-topbar>
+
+  <div class="flex flex-1 overflow-hidden relative">
+
+    <div [class.w-0]="!isLeftVisible()" [class.w-80]="isLeftVisible()"
+      class="transition-all duration-300 ease-in-out overflow-hidden relative border-r border-slate-100 bg-white shrink-0">
+      <app-sidebar-left (toggle)="toggleLeft()"></app-sidebar-left>
+    </div>
+
+    <main class="flex-1 flex flex-col relative bg-white">
+      @if (!isLeftVisible()) {
+      <button (click)="toggleLeft()"
+        class="absolute left-2 top-1/2 -translate-y-1/2 w-6 h-10 bg-white border border-slate-200 rounded-lg flex items-center justify-center text-slate-400 hover:text-indigo-600 hover:border-indigo-100 transition-all z-20 cursor-pointer shadow-sm group">
+        <lucide-icon [img]="ChevronRight"
+          class="w-4 h-4 transition-transform group-hover:translate-x-0.5"></lucide-icon>
+      </button>
+      }
+
+      <app-editor class="flex-1"></app-editor>
+
+      @if (!isRightVisible()) {
+      <button (click)="toggleRight()"
+        class="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-10 bg-white border border-slate-200 rounded-lg flex items-center justify-center text-slate-400 hover:text-indigo-600 hover:border-indigo-100 transition-all z-20 cursor-pointer shadow-sm group">
+        <lucide-icon [img]="ChevronLeft"
+          class="w-4 h-4 transition-transform group-hover:-translate-x-0.5"></lucide-icon>
+      </button>
+      }
+    </main>
+
+    <div [class.w-0]="!isRightVisible()" [class.w-80]="isRightVisible()"
+      class="transition-all duration-300 ease-in-out overflow-hidden relative border-l border-slate-100 bg-white shrink-0">
+      <app-sidebar-right (toggle)="toggleRight()"></app-sidebar-right>
+    </div>
+
+  </div>
+</div>
+} @else {
+<app-student-preview></app-student-preview>
+}
+
+<router-outlet />

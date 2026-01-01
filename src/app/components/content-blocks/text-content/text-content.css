@@ -1,0 +1,16 @@
+.text-editable {
+    min-height: 60px;
+    cursor: text;
+    line-height: 1.8;
+}
+
+.text-editable.empty::before {
+    content: attr(data-placeholder);
+    color: #cbd5e1;
+    pointer-events: none;
+}
+
+.text-editable:focus {
+    outline: none;
+}
+

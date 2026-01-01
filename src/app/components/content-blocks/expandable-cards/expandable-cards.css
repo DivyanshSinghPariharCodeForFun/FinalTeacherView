@@ -1,0 +1,136 @@
+.expandable-cards-container {
+    width: 100%;
+}
+
+.cards-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.expandable-card {
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    background: white;
+    overflow: hidden;
+    transition: all 0.2s ease;
+}
+
+.expandable-card:hover {
+    border-color: #c7d2fe;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.expandable-card.expanded {
+    border-color: #818cf8;
+}
+
+.card-header {
+    padding: 1rem 1.25rem;
+    cursor: pointer;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: white;
+    transition: background-color 0.2s ease;
+}
+
+.card-header:hover {
+    background: #f8fafc;
+}
+
+.expandable-card.expanded .card-header {
+    background: #eef2ff;
+}
+
+.expand-icon {
+    flex-shrink: 0;
+}
+
+.expandable-card.expanded .expand-icon {
+    transform: rotate(0deg);
+}
+
+.card-title {
+    cursor: text;
+    min-height: 1.5em;
+}
+
+.card-title.empty::before {
+    content: attr(data-placeholder);
+    color: #cbd5e1;
+    pointer-events: none;
+}
+
+.card-title:focus {
+    outline: 2px solid rgba(99, 102, 241, 0.3);
+    outline-offset: 2px;
+    border-radius: 4px;
+    padding: 2px 4px;
+}
+
+.remove-btn {
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.card-content-wrapper {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease-in-out, padding 0.3s ease-in-out;
+}
+
+.card-content-wrapper.expanded {
+    max-height: 1000px;
+}
+
+.card-content {
+    padding: 0 1.25rem 1.25rem 3.5rem;
+}
+
+.content-text {
+    cursor: text;
+    min-height: 2em;
+}
+
+.content-text.empty::before {
+    content: attr(data-placeholder);
+    color: #cbd5e1;
+    pointer-events: none;
+}
+
+.content-text:focus {
+    outline: 2px solid rgba(99, 102, 241, 0.3);
+    outline-offset: 2px;
+    border-radius: 4px;
+    background-color: rgba(99, 102, 241, 0.05);
+    padding: 4px;
+}
+
+.add-card-btn {
+    cursor: pointer;
+}
+
+.add-card-btn:hover {
+    background-color: rgba(99, 102, 241, 0.05);
+}
+
+/* Smooth animation for expand */
+.expandable-card .expand-icon {
+    transition: transform 0.3s ease;
+}
+
+.expandable-card.expanded .expand-icon {
+    transform: rotate(0deg);
+}
+
+.expandable-card:not(.expanded) .expand-icon {
+    transform: rotate(0deg);
+}
+
+/* Group hover for remove button */
+.expandable-card:hover .remove-btn {
+    opacity: 1;
+}
+

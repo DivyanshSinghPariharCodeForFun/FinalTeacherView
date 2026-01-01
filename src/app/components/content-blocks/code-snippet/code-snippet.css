@@ -1,0 +1,126 @@
+.code-snippet-block {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.title-editable,
+.language-editable {
+    cursor: text;
+    min-width: 50px;
+}
+
+.title-editable.empty::before,
+.language-editable.empty::before {
+    content: attr(data-placeholder);
+    color: #64748b;
+    pointer-events: none;
+}
+
+.code-textarea {
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', 'source-code-pro', monospace;
+    tab-size: 2;
+    -moz-tab-size: 2;
+    height: auto;
+}
+
+.code-textarea::placeholder {
+    color: #475569;
+}
+
+.code-textarea:not(.hidden) {
+    display: block !important;
+}
+
+.code-display {
+    background: transparent;
+    overflow-x: auto;
+}
+
+.code-display::-webkit-scrollbar {
+    height: 8px;
+}
+
+.code-display::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 4px;
+}
+
+.code-display::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+}
+
+.code-display::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+/* Prism Theme - Custom Dark */
+code[class*="language-"],
+pre[class*="language-"] {
+    color: #cbd5e1;
+    background: none;
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', 'source-code-pro', monospace;
+    text-align: left;
+    white-space: pre;
+    word-spacing: normal;
+    word-break: normal;
+    word-wrap: normal;
+    line-height: 1.8;
+    tab-size: 2;
+    hyphens: none;
+}
+
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata {
+    color: #64748b;
+}
+
+.token.punctuation {
+    color: #94a3b8;
+}
+
+.token.property,
+.token.tag,
+.token.boolean,
+.token.number,
+.token.constant,
+.token.symbol,
+.token.deleted {
+    color: #60a5fa;
+}
+
+.token.selector,
+.token.attr-name,
+.token.string,
+.token.char,
+.token.builtin,
+.token.inserted {
+    color: #34d399;
+}
+
+.token.operator,
+.token.entity,
+.token.url,
+.language-css .token.string,
+.style .token.string {
+    color: #fbbf24;
+}
+
+.token.atrule,
+.token.attr-value,
+.token.keyword {
+    color: #c084fc;
+}
+
+.token.function,
+.token.class-name {
+    color: #f472b6;
+}
+
+.token.regex,
+.token.important,
+.token.variable {
+    color: #fb923c;
+}
+

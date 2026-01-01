@@ -1,0 +1,198 @@
+.quote-gallery-container {
+    width: 100%;
+}
+
+.quotes-grid {
+    display: grid;
+    gap: 1.5rem;
+    margin-bottom: 1rem;
+    grid-template-columns: 1fr;
+}
+
+@media (min-width: 768px) {
+    .quotes-grid {
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    }
+}
+
+@media (min-width: 1024px) {
+    .quotes-grid {
+        grid-template-columns: repeat(auto-fit, minmax(max(280px, calc(50% - 0.75rem)), 1fr));
+    }
+}
+
+.quote-card-wrapper {
+    position: relative;
+}
+
+.quote-card-wrapper:hover .quote-controls {
+    opacity: 1;
+}
+
+.quote-controls {
+    display: flex;
+}
+
+.theme-selector {
+    cursor: pointer;
+    font-size: 11px;
+}
+
+.quote-card {
+    padding: 2rem;
+    border-radius: 16px;
+    min-height: 240px;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.quote-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.15);
+}
+
+/* Light with Border Theme */
+.quote-card[data-theme="light-border"] {
+    background: white;
+    border-left: 4px solid #6366f1;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.quote-card[data-theme="light-border"] .quote-icon {
+    color: #c7d2fe;
+}
+
+.quote-card[data-theme="light-border"] .quote-text {
+    color: #475569;
+}
+
+.quote-card[data-theme="light-border"] .quote-author {
+    color: #94a3b8;
+}
+
+/* Purple Gradient Theme */
+.quote-card[data-theme="purple"] {
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+}
+
+.quote-card[data-theme="purple"] .quote-icon {
+    color: rgba(255, 255, 255, 0.4);
+}
+
+.quote-card[data-theme="purple"] .quote-text {
+    color: rgba(255, 255, 255, 0.95);
+}
+
+.quote-card[data-theme="purple"] .quote-author {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+/* Dark Theme */
+.quote-card[data-theme="dark"] {
+    background: #1e293b;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.quote-card[data-theme="dark"] .quote-icon {
+    color: #475569;
+}
+
+.quote-card[data-theme="dark"] .quote-text {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.quote-card[data-theme="dark"] .quote-author {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+/* Light Theme */
+.quote-card[data-theme="light"] {
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.quote-card[data-theme="light"] .quote-icon {
+    color: #cbd5e1;
+}
+
+.quote-card[data-theme="light"] .quote-text {
+    color: #475569;
+}
+
+.quote-card[data-theme="light"] .quote-author {
+    color: #94a3b8;
+}
+
+/* Quote Elements */
+.quote-icon {
+    opacity: 0.7;
+}
+
+.quote-text {
+    cursor: text;
+    min-height: 3em;
+    flex: 1;
+}
+
+.quote-author {
+    cursor: text;
+    min-height: 1em;
+}
+
+/* Placeholder styles */
+.quote-text.empty::before,
+.quote-author.empty::before {
+    content: attr(data-placeholder);
+    pointer-events: none;
+}
+
+.quote-card[data-theme="light-border"] .quote-text.empty::before,
+.quote-card[data-theme="light-border"] .quote-author.empty::before,
+.quote-card[data-theme="light"] .quote-text.empty::before,
+.quote-card[data-theme="light"] .quote-author.empty::before {
+    color: #cbd5e1;
+}
+
+.quote-card[data-theme="purple"] .quote-text.empty::before,
+.quote-card[data-theme="purple"] .quote-author.empty::before,
+.quote-card[data-theme="dark"] .quote-text.empty::before,
+.quote-card[data-theme="dark"] .quote-author.empty::before {
+    color: rgba(255, 255, 255, 0.3);
+}
+
+/* Focus styles */
+.quote-text:focus,
+.quote-author:focus {
+    outline-offset: 2px;
+    border-radius: 4px;
+    padding: 4px;
+}
+
+.quote-card[data-theme="light-border"] .quote-text:focus,
+.quote-card[data-theme="light-border"] .quote-author:focus,
+.quote-card[data-theme="light"] .quote-text:focus,
+.quote-card[data-theme="light"] .quote-author:focus {
+    outline: 2px solid rgba(99, 102, 241, 0.3);
+    background-color: rgba(99, 102, 241, 0.05);
+}
+
+.quote-card[data-theme="purple"] .quote-text:focus,
+.quote-card[data-theme="purple"] .quote-author:focus,
+.quote-card[data-theme="dark"] .quote-text:focus,
+.quote-card[data-theme="dark"] .quote-author:focus {
+    outline: 2px solid rgba(255, 255, 255, 0.3);
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.add-quote-btn {
+    cursor: pointer;
+}
+
+.add-quote-btn:hover {
+    background-color: rgba(99, 102, 241, 0.05);
+}
+

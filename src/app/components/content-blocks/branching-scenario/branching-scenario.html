@@ -1,0 +1,27 @@
+<div class="branching-container">
+    <div class="header">
+        <lucide-icon [img]="GitBranch" class="header-icon"></lucide-icon>
+        <span class="header-title">{{ data.title }}</span>
+    </div>
+
+    <div class="content">
+        <div class="scenario-text" [attr.contenteditable]="!isPreviewOnly" (blur)="updateText($event)"
+            [textContent]="data.scenarioText">
+        </div>
+
+        <div class="choices-grid">
+            <div *ngFor="let choice of data.choices; let i = index" class="choice-item">
+                <div class="choice-button" [class.primary]="i % 2 !== 0" [attr.contenteditable]="!isPreviewOnly"
+                    (blur)="updateChoice(i, $event)" [textContent]="choice.text"></div>
+                <button *ngIf="!isPreviewOnly" class="remove-choice" (click)="removeChoice(i)">
+                    <lucide-icon [img]="Trash2" size="14"></lucide-icon>
+                </button>
+            </div>
+
+            <button *ngIf="!isPreviewOnly" class="add-choice-btn" (click)="addChoice()">
+                <lucide-icon [img]="Plus" size="16"></lucide-icon>
+                <span>Add Choice</span>
+            </button>
+        </div>
+    </div>
+</div>

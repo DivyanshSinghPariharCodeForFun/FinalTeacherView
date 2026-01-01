@@ -1,0 +1,33 @@
+.component-picker {
+    animation: slideDown 0.2s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Custom scrollbar */
+.component-picker::-webkit-scrollbar {
+    width: 6px;
+}
+
+.component-picker::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.component-picker::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 3px;
+}
+
+.component-picker::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+

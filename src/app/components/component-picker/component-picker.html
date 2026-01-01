@@ -1,0 +1,90 @@
+<div class="fixed inset-0 z-50 flex items-start justify-center pt-32" (click)="onClose()">
+    <div class="component-picker bg-white rounded-xl shadow-2xl border border-slate-200 w-80 max-h-[500px] overflow-y-auto"
+        (click)="$event.stopPropagation()">
+        
+        <!-- Core Elements -->
+        <div class="p-4">
+            <div class="text-[10px] font-black uppercase text-slate-400 tracking-[0.15em] mb-3 px-2">
+                Core Elements
+            </div>
+            <div class="space-y-1">
+                @for (component of coreElements; track component.id) {
+                <button (click)="onSelectComponent(component)"
+                    class="w-full flex items-start gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-50 transition-all cursor-pointer group text-left">
+                    <div class="flex-shrink-0 mt-0.5">
+                        <lucide-icon [img]="getIcon(component.icon)"
+                            class="w-5 h-5 text-slate-400 group-hover:text-slate-700 transition-colors"></lucide-icon>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="text-sm font-semibold text-slate-800 group-hover:text-slate-900">
+                            {{ component.title }}
+                        </div>
+                        <div class="text-xs text-slate-500 mt-0.5">
+                            {{ component.description }}
+                        </div>
+                    </div>
+                </button>
+                }
+            </div>
+        </div>
+
+        <!-- Divider -->
+        <div class="h-px bg-slate-100 mx-4"></div>
+
+        <!-- Interactive Cards -->
+        <div class="p-4">
+            <div class="text-[10px] font-black uppercase text-slate-400 tracking-[0.15em] mb-3 px-2">
+                Interactive Cards
+            </div>
+            <div class="space-y-1">
+                @for (component of interactiveCards; track component.id) {
+                <button (click)="onSelectComponent(component)"
+                    class="w-full flex items-start gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-50 transition-all cursor-pointer group text-left">
+                    <div class="flex-shrink-0 mt-0.5">
+                        <lucide-icon [img]="getIcon(component.icon)"
+                            class="w-5 h-5 text-slate-400 group-hover:text-slate-700 transition-colors"></lucide-icon>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="text-sm font-semibold text-slate-800 group-hover:text-slate-900">
+                            {{ component.title }}
+                        </div>
+                        <div class="text-xs text-slate-500 mt-0.5">
+                            {{ component.description }}
+                        </div>
+                    </div>
+                </button>
+                }
+            </div>
+        </div>
+
+        <!-- Divider -->
+        <div class="h-px bg-slate-100 mx-4"></div>
+
+        <!-- Learning Activities -->
+        <div class="p-4">
+            <div class="text-[10px] font-black uppercase text-slate-400 tracking-[0.15em] mb-3 px-2">
+                Learning Activities
+            </div>
+            <div class="space-y-1">
+                @for (component of learningActivities; track component.id) {
+                <button (click)="onSelectComponent(component)"
+                    class="w-full flex items-start gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-50 transition-all cursor-pointer group text-left">
+                    <div class="flex-shrink-0 mt-0.5">
+                        <lucide-icon [img]="getIcon(component.icon)"
+                            class="w-5 h-5 text-slate-400 group-hover:text-slate-700 transition-colors"></lucide-icon>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="text-sm font-semibold text-slate-800 group-hover:text-slate-900">
+                            {{ component.title }}
+                        </div>
+                        <div class="text-xs text-slate-500 mt-0.5">
+                            {{ component.description }}
+                        </div>
+                    </div>
+                </button>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+

@@ -1,0 +1,46 @@
+<div class="h-16 border-b border-slate-200 bg-white flex items-center justify-between px-6 shrink-0">
+    <div class="flex items-center gap-8">
+        <div class="flex items-center gap-2">
+            <span class="text-xl font-bold tracking-tight text-slate-900">Praband</span>
+        </div>
+
+        <div class="h-6 w-px bg-slate-200"></div>
+
+        <nav class="flex items-center gap-2 text-sm font-medium">
+            <span class="text-slate-400 hover:text-slate-600 cursor-pointer transition-colors">Workspace</span>
+            <lucide-icon [img]="ChevronRight" class="w-4 h-4 text-slate-300"></lucide-icon>
+            <span class="text-slate-400 hover:text-slate-600 cursor-pointer transition-colors">Data Structure</span>
+            <lucide-icon [img]="ChevronRight" class="w-4 h-4 text-slate-300"></lucide-icon>
+            <span class="text-slate-900">Module 1: Basics</span>
+            <span
+                class="ml-2 px-2 py-0.5 bg-slate-100 text-slate-500 text-[11px] rounded font-semibold uppercase tracking-wide">Draft</span>
+        </nav>
+    </div>
+
+    <div class="flex items-center gap-6">
+        <div class="flex items-center bg-slate-50 p-1 rounded-lg border border-slate-200">
+            <button class="p-1.5 text-slate-400 hover:text-slate-600 transition-colors cursor-pointer">
+                <lucide-icon [img]="Smartphone" class="w-4 h-4"></lucide-icon>
+            </button>
+            <button class="p-1.5 text-slate-600 bg-white shadow-sm rounded-md transition-colors cursor-pointer">
+                <lucide-icon [img]="Tablet" class="w-4 h-4"></lucide-icon>
+            </button>
+        </div>
+
+        <button (click)="enterPreview()"
+            class="flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-slate-900 transition-colors cursor-pointer">
+            <lucide-icon [img]="Eye" class="w-4 h-4"></lucide-icon>
+            Preview Lesson
+        </button>
+
+        <button
+            class="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-slate-800 hover:scale-[1.02] active:scale-[0.98] transition-all shadow-md shadow-slate-200 cursor-pointer">
+            Publish Changes
+        </button>
+
+        <div
+            class="flex items-center justify-center w-10 h-10 rounded-full bg-slate-100 border border-slate-200 text-slate-600 font-bold text-xs shadow-sm cursor-pointer hover:border-slate-300 transition-all">
+            DP
+        </div>
+    </div>
+</div>
